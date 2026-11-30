@@ -1,0 +1,98 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, categoryColor, formatDate, isoDate, readingTime, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props { post: Post; newer?: Post; older?: Post }
+const { post, newer, older } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const color = categoryColor(data.category);
+const minutes = readingTime(post.body);
+const og = data.cover ? await getImage({ src: data.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 75 }) : undefined;
+const pageUrl = new URL(`/yazilar/${post.id}/`, Astro.site).href;
+const description = data.description || data.subtitle || data.title;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description,
+  datePublished: isoDate(data.date),
+  inLanguage: 'tr',
+  mainEntityOfPage: pageUrl,
+  ...(og && { image: new URL(og.src, Astro.site).href }),
+  author: { '@type': 'Person', name: 'Serhat Ulaş Sarı', url: Astro.site!.href },
+};
+const navCard = 'display: flex; flex-direction: column; gap: 8px; padding: 28px; border: 1px solid #3A3027; border-radius: 20px; text-decoration: none; background: #211B15';
+---
+<Base title={`${data.title} — Vaveyla`} description={description} ogImage={og?.src} ogImageSize={[1200, 630]} type="article" publishedTime={isoDate(data.date)} jsonLd={jsonLd} serif>
+<style is:global>
+.pr h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:32px;line-height:1.15;letter-spacing:-.02em;color:#EDE6DC;margin:56px 0 18px}
+.pr h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;font-size:23px;color:#EDE6DC;margin:36px 0 10px}
+.pr p{margin:0 0 24px}
+.pr ul,.pr ol{margin:0 0 24px;padding-left:22px}.pr li{margin-bottom:8px}.pr li::marker{color:#B9BD8E}
+.pr strong{color:#EDE6DC;font-weight:600}.pr em{color:#EDE6DC}
+.pr blockquote{margin:36px 0;padding:8px 0 8px 28px;border-left:3px solid #9CCBEE;font-family:Newsreader,Georgia,serif;font-style:italic;font-size:28px;line-height:1.4;color:#EDE6DC}
+.pr blockquote p{margin:0}
+.pr hr{border:0;border-top:1px solid #3A3027;margin:52px 0}
+.pr img{display:block;width:100%;height:auto;border-radius:20px;margin:36px 0}
+.pr code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:#2A231C;border:1px solid #3A3027;border-radius:6px;padding:.1em .35em;color:#EDE6DC}
+.pr pre{margin:0 0 28px;padding:20px 22px;background:#211B15;border:1px solid #3A3027;border-radius:16px;overflow-x:auto;line-height:1.55}
+.pr pre code{background:none;border:0;padding:0;font-size:15px}
+</style>
+<header style="position: sticky; top: 16px; z-index: 10; padding: 0 20px">
+<nav aria-label="Ana menü" style="max-width: 1120px; margin: 16px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 24px; background: rgba(35,29,23,0.82); backdrop-filter: blur(12px); border: 1px solid #3A3027; border-radius: 999px">
+<a href="/" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; color: #EDE6DC; text-decoration: none; letter-spacing: -0.02em">vaveyla<span style="color: #9CCBEE">.</span></a>
+<a href="/#yazilar" style="border: 1px solid #5A4A3B; color: #EDE6DC; text-decoration: none; font-weight: 500; font-size: 15px; padding: 12px 22px; border-radius: 999px">← Tüm yazılar</a>
+</nav>
+</header>
+<article>
+<div style="max-width: 880px; margin: 0 auto; padding: 96px 24px 56px; display: flex; flex-direction: column; gap: 24px">
+<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E"><span style={`padding: 6px 14px; border-radius: 999px; background: ${color}; color: #EDE6DC`}>{data.category}</span>{formatDate(data.date)} · {minutes} dk okuma</p>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(44px, 6vw, 76px); line-height: 1; letter-spacing: -0.035em">{data.title}</h1>
+{data.subtitle && <p style="margin: 0; font-family: Newsreader, Georgia, serif; font-style: italic; font-size: 26px; line-height: 1.45; color: #CFC6B8">{data.subtitle}</p>}
+<p style="margin: 8px 0 0; display: flex; align-items: center; gap: 12px; font-size: 15px; color: #A89E90"><span style={`width: 40px; height: 40px; border-radius: 50%; background: ${color}; display: flex; align-items: center; justify-content: center; color: #EDE6DC; font-weight: 600`}>SU</span>Serhat Ulaş Sarı</p>
+</div>
+{data.cover && (
+<div style="max-width: 1120px; margin: 0 auto 72px; padding: 0 24px">
+<Picture src={data.cover} formats={['avif']} fallbackFormat="webp" widths={[800, 1200, 1600]} sizes="(max-width: 1120px) 100vw, 1072px" quality={55} loading="eager" fetchpriority="high" alt={data.coverAlt} style="display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 28px" />
+</div>
+)}
+<div class="pr" style="max-width: 720px; margin: 0 auto; padding: 0 24px 96px; font-size: 19px; line-height: 1.75; color: #CFC6B8">
+<Content />
+</div>
+</article>
+{(newer || older) && (
+<section style="border-top: 1px solid #3A3027; padding: 64px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+{newer ? (
+<a href={`/yazilar/${newer.id}/`} style={navCard + '; text-align: left'}>
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E">← Daha yeni yazı</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.2; color: #EDE6DC">{newer.data.title}</span>
+</a>
+) : <div></div>}
+{older ? (
+<a href={`/yazilar/${older.id}/`} style={navCard + '; text-align: right'}>
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E">Daha eski yazı →</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.2; color: #EDE6DC">{older.data.title}</span>
+</a>
+) : <div></div>}
+</div>
+</section>
+)}
+<footer style="border-top: 1px solid #3A3027; padding: 32px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #A89E90">
+<span>© {new Date().getFullYear()} Vaveyla — Serhat Ulaş Sarı</span>
+<a href="/" style="color: #A89E90; text-decoration: none">Ana sayfaya dön</a>
+</div>
+</footer>
+</Base>

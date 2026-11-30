@@ -1,0 +1,218 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getPosts, categories, formatDate, readingTime } from '../lib/posts';
+import hero from '../assets/site/hero-bagiran.jpg';
+
+const posts = await getPosts();
+const featured = posts[0];
+const counts = Object.fromEntries(categories.map((c) => [c.name, posts.filter((p) => p.data.category === c.name).length]));
+const url = (slug: string) => `/yazilar/${slug}/`;
+const description = 'Serhat Ulaş Sarı (Vaveyla): veri bilimi, robotik ve yapay zekâ üzerine çalışmalar; dış siyaset, felsefe ve teknoloji yazıları.';
+const site = Astro.site!.href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'Vaveyla', url: site, inLanguage: 'tr' },
+    {
+      '@type': 'Person', name: 'Serhat Ulaş Sarı', alternateName: 'Vaveyla', email: 'mailto:serhatulassari@gmail.com',
+      address: { '@type': 'PostalAddress', addressLocality: 'Ankara', addressCountry: 'TR' }, url: site,
+      sameAs: ['https://linkedin.com/in/serhat-ulas-sari', 'https://github.com/serhat-ulas-sari'],
+      knowsAbout: ['Veri Bilimi', 'Robotik', 'Yapay Zekâ'],
+    },
+  ],
+};
+const pill = 'font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; padding: 10px 18px; border-radius: 999px; border: 1px solid #17130F;';
+const navLink = 'color: #CFC6B8; text-decoration: none; padding: 10px 16px; border-radius: 999px; font-size: 15px';
+const imgFill = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover';
+---
+<Base title="Vaveyla — Serhat Ulaş Sarı" description={description} jsonLd={jsonLd}>
+
+<!-- NAVBAR -->
+<header style="position: sticky; top: 16px; z-index: 10; padding: 0 20px">
+<nav aria-label="Ana menü" style="max-width: 1120px; margin: 16px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 24px; background: rgba(35,29,23,0.82); backdrop-filter: blur(12px); border: 1px solid #3A3027; border-radius: 999px">
+<a href="#top" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; color: #EDE6DC; text-decoration: none; letter-spacing: -0.02em">vaveyla<span style="color: #9CCBEE">.</span></a>
+<div style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="#hakkimda" style={navLink}>Hakkımda</a>
+<a href="#alanlar" style={navLink}>Alanlar</a>
+<a href="#yazilar" style={navLink}>Yazılar</a>
+<a href="#iletisim" style={navLink}>İletişim</a>
+</div>
+<a href="#yazilar" style="background: #9CCBEE; color: #17130F; text-decoration: none; font-weight: 600; font-size: 15px; padding: 12px 22px; border-radius: 999px">Yazıları oku →</a>
+</nav>
+</header>
+
+<!-- HERO -->
+<div style="position: relative; overflow: hidden; margin-top: -92px; padding-top: 92px; min-height: 820px">
+<Picture src={hero} formats={['avif']} fallbackFormat="webp" widths={[960, 1600, 2400]} sizes="100vw" quality={55} loading="eager" fetchpriority="high" alt="Kolaj: bağıran bir adamın ağzından Dış Siyaset, Felsefe, Teknoloji, Yazılım, Kaygı gibi konular yırtık kâğıtlar halinde fırlıyor" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center" />
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,19,15,0.94) 0%, rgba(23,19,15,0.78) 34%, rgba(23,19,15,0.25) 62%, rgba(23,19,15,0) 80%), linear-gradient(0deg, #17130F 0%, rgba(23,19,15,0) 22%)"></div>
+<section id="top" style="position: relative; max-width: 1120px; margin: 0 auto; padding: 160px 24px 120px; display: flex; flex-direction: column; gap: 32px">
+<p style="margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E"><span style="width: 8px; height: 8px; border-radius: 50%; background: #B9BD8E"></span>Serhat Ulaş Sarı · Düşünce, Teknoloji ve Analiz</p>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(72px, 15vw, 220px); line-height: 0.88; letter-spacing: -0.045em; color: #EDE6DC">Vaveyla<span style="color: #9CCBEE">.</span></h1>
+<div style="display: flex; flex-direction: column; gap: 32px; align-items: flex-start">
+<p style="margin: 0; max-width: 560px; font-size: 22px; line-height: 1.5; color: #CFC6B8"><em style="font-style: normal; color: #EDE6DC; font-weight: 600">Vaveyla:</em> haykırış, isyan çığlığı. Veriyle, kodla ve yazıyla sesimi yükselttiğim yer. Veri bilimi, robotik ve yapay zekâ üzerine çalışıyor, düşündüklerimi yazıya döküyorum.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#yazilar" style="background: #EDE6DC; color: #17130F; text-decoration: none; font-weight: 600; padding: 16px 28px; border-radius: 999px">Yazıları oku</a>
+<a href="#iletisim" style="border: 1px solid #5A4A3B; color: #EDE6DC; text-decoration: none; font-weight: 500; padding: 16px 28px; border-radius: 999px">Tanışalım</a>
+</div>
+</div>
+</section>
+</div>
+
+<!-- MARQUEE -->
+<div aria-hidden="true" style="overflow: hidden; border-top: 1px solid #3A3027; border-bottom: 1px solid #3A3027; background: #211B15; padding: 22px 0">
+<div class="mq" style="display: flex; width: max-content; gap: 48px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 600; font-size: 32px; color: #8A6E55; white-space: nowrap">
+{[0, 1].map(() => ['Veri Analizi', 'Veri Bilimi', 'Robotik', 'Yapay Zekâ', 'Dijital Sistemler'].map((t) => (<><span>{t}</span><span style="color: #9CCBEE">✦</span></>)))}
+</div>
+</div>
+
+<!-- HAKKIMDA -->
+<section id="hakkimda" class="rv" style="max-width: 1120px; margin: 0 auto; padding: 120px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 56px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E">01 — Hakkımda</p>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 5vw, 64px); line-height: 1; letter-spacing: -0.03em">Toprağa basan,<br>göğe bakan bir mühendis.</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px; color: #CFC6B8; font-size: 19px">
+<p style="margin: 0">Veri analizi ve veri bilimi alanında uzmanlaştım; robotik ve yapay zekâ üzerine projeler geliştirdim. Bugün savunma sanayinde Digital Systems &amp; AI Engineering alanında çalışıyorum.</p>
+<p style="margin: 0">Ankara'da yaşıyorum. Bu sitede projelerimi, yazılarımı ve Vaveyla adıyla ürettiğim her şeyi bir araya getiriyorum.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px">
+{['Python', 'Makine Öğrenmesi', 'Veri Görselleştirme', 'Robotik'].map((t) => <span style="padding: 8px 16px; border-radius: 999px; background: #2A231C; border: 1px solid #3A3027; font-size: 14px; color: #EDE6DC">{t}</span>)}
+</div>
+</div>
+</section>
+
+<!-- ALANLAR -->
+<section id="alanlar" style="max-width: 1120px; margin: 0 auto; padding: 0 24px 120px; display: flex; flex-direction: column; gap: 40px">
+<div class="rv" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E">02 — Alanlar</p>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 5vw, 64px); line-height: 1; letter-spacing: -0.03em">Üzerinde çalıştıklarım</h2>
+</div>
+<a href="https://github.com/serhat-ulas-sari" style="font-weight: 600">GitHub'da tüm projeler →</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+<article class="card rv" style="display: flex; flex-direction: column; gap: 20px; padding: 32px; background: #211B15; border: 1px solid #3A3027; border-radius: 24px">
+<div style="width: 56px; height: 56px; border-radius: 16px; background: #34301F; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B9BD8E" stroke-width="1.8" stroke-linecap="round"><path d="M3 20h18M6 16V10M11 16V5M16 16v-8M21 16v-3"></path></svg></div>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; letter-spacing: -0.02em">Veri Bilimi</h3>
+<p style="margin: 0; color: #CFC6B8">Ham veriden karar verdiren içgörüler: analiz, modelleme ve görselleştirme.</p>
+</article>
+<article class="card rv" style="display: flex; flex-direction: column; gap: 20px; padding: 32px; background: #211B15; border: 1px solid #3A3027; border-radius: 24px">
+<div style="width: 56px; height: 56px; border-radius: 16px; background: #3A2C21; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D2A984" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="8" width="14" height="11" rx="3"></rect><path d="M12 8V4M9 13h.01M15 13h.01M2 13h3M19 13h3"></path></svg></div>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; letter-spacing: -0.02em">Robotik</h3>
+<p style="margin: 0; color: #CFC6B8">Donanımla yazılımın buluştuğu projeler: algılayan, karar veren, hareket eden sistemler.</p>
+</article>
+<article class="card rv" style="display: flex; flex-direction: column; gap: 20px; padding: 32px; background: #211B15; border: 1px solid #3A3027; border-radius: 24px">
+<div style="width: 56px; height: 56px; border-radius: 16px; background: #1F2E3A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9CCBEE" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg></div>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; letter-spacing: -0.02em">Yapay Zekâ</h3>
+<p style="margin: 0; color: #CFC6B8">Dijital sistemlerde yapay zekâ mühendisliği: öğrenen ve uyum sağlayan çözümler.</p>
+</article>
+</div>
+</section>
+
+<!-- YAZILAR -->
+<section id="yazilar" style="background: #EDE6DC; color: #17130F; padding: 120px 24px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+<div class="rv" style="display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #5C5F38">03 — Yazılar</p>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 5vw, 64px); line-height: 1; letter-spacing: -0.03em">Düşünce, Teknoloji ve Analiz</h2>
+<p style="margin: 0; max-width: 620px; font-size: 19px; color: #4A3A2C">Dış siyasetten felsefeye, teknolojiden yazılıma; kafamı kurcalayan her şey.</p>
+</div>
+<div role="group" aria-label="Kategoriye göre süz" style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" data-filter="Tümü" aria-pressed="true" style={pill + ' background: #17130F; color: #EDE6DC'}>Tümü <span style="opacity: 0.6">{posts.length}</span></button>
+{categories.map((c) => <button type="button" data-filter={c.name} aria-pressed="false" style={pill + ' background: transparent; color: #17130F'}>{c.name} <span style="opacity: 0.6">{counts[c.name]}</span></button>)}
+</div>
+{featured && (
+<div id="featured"><a href={url(featured.id)} class="post rv" data-cat={featured.data.category} style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); text-decoration: none; color: #17130F; background: #F6F1EA; border-radius: 28px; overflow: hidden; border: 1px solid #D8CDBE">
+<div style="position: relative; min-height: 340px; background: #17130F; overflow: hidden">{featured.data.cover && <Picture src={featured.data.cover} formats={['avif']} fallbackFormat="webp" widths={[480, 800, 1200]} sizes="(max-width: 700px) 100vw, 560px" quality={55} alt="" style={imgFill} />}<span style="position: absolute; left: 24px; top: 24px; padding: 6px 14px; border-radius: 999px; background: #17130F; color: #EDE6DC; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase">En yeni yazı</span></div>
+<div style="padding: 40px; display: flex; flex-direction: column; gap: 16px; justify-content: center">
+<span style="font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #5C5F38">{featured.data.category} · {formatDate(featured.data.date)} · {readingTime(featured.body)} dk</span>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.05; letter-spacing: -0.03em">{featured.data.title}</h3>
+<p style="margin: 0; font-size: 17px; color: #4A3A2C">{featured.data.description}</p>
+<span style="font-weight: 600; color: #3F6E8F">Yazıyı oku →</span>
+</div>
+</a></div>
+)}
+<div id="grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+{posts.map((p) => (
+<a href={url(p.id)} class="post rv" data-cat={p.data.category} style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: #17130F">
+<div style="position: relative; aspect-ratio: 4/3; border-radius: 20px; overflow: hidden; background: #17130F">{p.data.cover && <Picture src={p.data.cover} formats={['avif']} fallbackFormat="webp" widths={[480, 800, 1200]} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 360px" quality={55} alt="" style={imgFill} />}<span style="position: absolute; left: 16px; top: 16px; padding: 5px 12px; border-radius: 999px; background: #17130F; color: #EDE6DC; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase">{p.data.category}</span></div>
+<span style="font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #5C5F38">{formatDate(p.data.date)} · {readingTime(p.body)} dk</span>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em">{p.data.title}</h3>
+<p style="margin: 0; font-size: 16px; color: #4A3A2C">{p.data.description}</p>
+</a>
+))}
+</div>
+<p id="empty" hidden={posts.length > 0} style="margin: 0; padding: 48px; border: 1px dashed #A89E90; border-radius: 20px; text-align: center; color: #4A3A2C">Bu kategoride henüz yazı yok. Yakında burada.</p>
+</div>
+</section>
+
+<!-- CTA -->
+<section id="iletisim" style="padding: 120px 24px">
+<div class="rv" style="max-width: 1120px; margin: 0 auto; background: #9CCBEE; color: #17130F; border-radius: 32px; padding: clamp(40px, 7vw, 88px); display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 620px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(44px, 6vw, 80px); line-height: 0.95; letter-spacing: -0.035em">Bir fikrin mi var? Birlikte sesini yükseltelim.</h2>
+<p style="margin: 0; font-size: 19px; color: #24313B">Proje, iş birliği ya da sadece sohbet için yaz.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="https://linkedin.com/in/serhat-ulas-sari" style="background: #17130F; color: #EDE6DC; text-decoration: none; font-weight: 600; padding: 18px 28px; border-radius: 999px">LinkedIn'den yaz</a>
+<a href="mailto:serhatulassari@gmail.com" style="border: 1.5px solid #17130F; color: #17130F; text-decoration: none; font-weight: 600; padding: 18px 28px; border-radius: 999px">E-posta gönder</a>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer style="border-top: 1px solid #3A3027; padding: 72px 24px 32px">
+<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px">vaveyla<span style="color: #9CCBEE">.</span></span>
+<p style="margin: 0; color: #A89E90; font-size: 15px">Veriyle, kodla ve yazıyla yükselen bir ses.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E">Site</span>
+<a href="#hakkimda" style="color: #CFC6B8; text-decoration: none">Hakkımda</a>
+<a href="#alanlar" style="color: #CFC6B8; text-decoration: none">Alanlar</a>
+<a href="#yazilar" style="color: #CFC6B8; text-decoration: none">Yazılar</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E">Hesaplar</span>
+<a href="https://linkedin.com/in/serhat-ulas-sari" style="color: #CFC6B8; text-decoration: none">LinkedIn</a>
+<a href="https://github.com/serhat-ulas-sari" style="color: #CFC6B8; text-decoration: none">GitHub</a>
+<a href="[YOUTUBE LİNKİ]" style="color: #CFC6B8; text-decoration: none">YouTube · Vaveyla</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E">Konum</span>
+<span style="color: #CFC6B8">Ankara, Türkiye</span>
+<a href="mailto:serhatulassari@gmail.com" style="color: #CFC6B8; text-decoration: none">serhatulassari@gmail.com</a>
+</div>
+</div>
+<div aria-hidden="true" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(80px, 18vw, 260px); line-height: 0.8; letter-spacing: -0.05em; color: #2A231C; text-align: center">VAVEYLA</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #A89E90">
+<span>© {new Date().getFullYear()} Serhat Ulaş Sarı</span>
+<a href="#top" style="color: #A89E90; text-decoration: none">Başa dön ↑</a>
+</div>
+</div>
+</footer>
+
+<script>
+const btns = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+const feat = document.querySelector<HTMLElement>('#featured .post');
+const grid = document.getElementById('grid');
+const empty = document.getElementById('empty');
+const posts = grid ? Array.from(grid.querySelectorAll<HTMLElement>('.post')) : [];
+btns.forEach((b) => b.addEventListener('click', () => {
+  const c = b.dataset.filter;
+  btns.forEach((x) => {
+    const on = x === b;
+    x.setAttribute('aria-pressed', String(on));
+    x.style.background = on ? '#17130F' : 'transparent';
+    x.style.color = on ? '#EDE6DC' : '#17130F';
+  });
+  const match = (p: HTMLElement) => c === 'Tümü' || p.dataset.cat === c;
+  if (feat) feat.hidden = !match(feat);
+  let shown = 0;
+  posts.forEach((p) => { p.hidden = !match(p); if (!p.hidden) shown++; });
+  if (empty) empty.hidden = shown > 0;
+}));
+</script>
+</Base>
