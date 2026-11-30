@@ -45,7 +45,7 @@ const imgFill = 'position: absolute; inset: 0; width: 100%; height: 100%; object
 <!-- HERO -->
 <div style="position: relative; overflow: hidden; margin-top: -92px; padding-top: 92px; min-height: 820px">
 <Picture src={hero} formats={['avif']} fallbackFormat="webp" widths={[960, 1600, 2400]} sizes="100vw" quality={55} loading="eager" fetchpriority="high" alt="Kolaj: bağıran bir adamın ağzından Dış Siyaset, Felsefe, Teknoloji, Yazılım, Kaygı gibi konular yırtık kâğıtlar halinde fırlıyor" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center" />
-<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,19,15,0.94) 0%, rgba(23,19,15,0.78) 34%, rgba(23,19,15,0.25) 62%, rgba(23,19,15,0) 80%), linear-gradient(0deg, #17130F 0%, rgba(23,19,15,0) 22%)"></div>
+<div aria-hidden="true" class="hero-veil" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(23,19,15,0.94) 0%, rgba(23,19,15,0.78) 34%, rgba(23,19,15,0.25) 62%, rgba(23,19,15,0) 80%), linear-gradient(0deg, #17130F 0%, rgba(23,19,15,0) 22%)"></div>
 <section id="top" style="position: relative; max-width: 1120px; margin: 0 auto; padding: 160px 24px 120px; display: flex; flex-direction: column; gap: 32px">
 <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E"><span style="width: 8px; height: 8px; border-radius: 50%; background: #B9BD8E"></span>Serhat Ulaş Sarı · Düşünce, Teknoloji ve Analiz</p>
 <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(72px, 15vw, 220px); line-height: 0.88; letter-spacing: -0.045em; color: #EDE6DC">Vaveyla<span style="color: #9CCBEE">.</span></h1>
@@ -88,7 +88,7 @@ const imgFill = 'position: absolute; inset: 0; width: 100%; height: 100%; object
 <p style="margin: 0; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #B9BD8E">02 — Alanlar</p>
 <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 5vw, 64px); line-height: 1; letter-spacing: -0.03em">Üzerinde çalıştıklarım</h2>
 </div>
-<a href="https://github.com/serhat-ulas-sari" style="font-weight: 600">GitHub'da tüm projeler →</a>
+<a href="https://github.com/serhat-ulas-sari" class="tap" style="font-weight: 600">GitHub'da tüm projeler →</a>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
 <article class="card rv" style="display: flex; flex-direction: column; gap: 20px; padding: 32px; background: #211B15; border: 1px solid #3A3027; border-radius: 24px">

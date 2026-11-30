@@ -63,6 +63,11 @@ html{scroll-behavior:smooth}
 a.post:hover img{transform:scale(1.04)}
 button[data-filter]{transition:background .2s,color .2s}
 @media (max-width:640px){header nav>div{display:none!important}}
+h1,h2,h3{overflow-wrap:break-word;hyphens:auto}
+/* Dokunma alanı: görünüm aynı kalır, parmakla basılabilir alan ~40px olur */
+footer a,.tap{padding:8px 0;margin:-8px 0}
+/* Mobilde hero metni görselin üstünde okunur kalsın */
+@media (max-width:700px){.hero-veil{background:linear-gradient(180deg,rgba(23,19,15,.45) 0%,rgba(23,19,15,.82) 38%,rgba(23,19,15,.9) 75%,#17130F 100%)!important}}
 @media (prefers-reduced-motion:reduce){.rv,.mq{animation:none}}
 </style>
 <slot name="head" />
